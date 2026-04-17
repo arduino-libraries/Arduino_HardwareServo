@@ -21,6 +21,8 @@ HardwareServo::HardwareServo() {
 }
 
 uint8_t HardwareServo::attach(int pin, int min, int max) {
+    analogWrite(pin, 0);
+
     servoIndex = hw_idx[pin]<0 ? INVALID_SERVO : hw_idx[pin];
     this->min = min*1000 - SERVO_MIN_NS;
     this->max = max*1000 - SERVO_MAX_NS;
