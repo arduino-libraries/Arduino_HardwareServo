@@ -11,8 +11,6 @@ This file is part of the Arduino_HardwareServo library.
 
 #include "HardwareServo.h"
 
-#if defined(ARDUINO_ARCH_ZEPHYR)
-
 #define SERVO_MIN() (this->min + SERVO_MIN_NS)
 #define SERVO_MAX() (this->max + SERVO_MAX_NS)
 
@@ -70,5 +68,3 @@ int HardwareServo::readMicroseconds() {
 bool HardwareServo::attached() {
     return this->servoIndex != INVALID_SERVO;
 }
-
-#endif
