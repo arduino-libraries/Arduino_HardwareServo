@@ -1,5 +1,5 @@
 /*
-This file is part of the Arduino_HardwareServo library.
+    This file is part of the Arduino_HardwareServo library.
 
     Copyright (C) Arduino s.r.l. and/or its affiliated companies
 
@@ -9,29 +9,29 @@ This file is part of the Arduino_HardwareServo library.
 
 */
 
+#if defined(ARDUINO_UNO_Q)
+#include "unoq/HardwareServoPwm.h"
+#else
+#error "Currently this library supports Arduino UNO Q boards only"
+#endif
+
 #include "HardwareServo.h"
 
-#define SERVO_MIN() (this->min + SERVO_MIN_NS)
-#define SERVO_MAX() (this->max + SERVO_MAX_NS)
 
 HardwareServo::HardwareServo() {
     servoIndex = INVALID_SERVO;
-    min = SERVO_MIN_NS;
-    max = SERVO_MAX_NS;
+    min = SERVO_MIN_US;
+    max = SERVO_MAX_US;
 }
 
 uint8_t HardwareServo::attach(int pin, int min, int max) {
     analogWrite(pin, 0);
 
-    servoIndex = hw_idx[pin]<0 ? INVALID_SERVO : hw_idx[pin];
-    this->min = min*1000 - SERVO_MIN_NS;
-    this->max = max*1000 - SERVO_MAX_NS;
+    servoIndex = get_index(pin);
+    this->min = constrain(min, 0, SERVO_PERIOD_US);
+    this->max = constrain(max, 0, SERVO_PERIOD_US);
 
-    return 0;
-}
-
-uint8_t HardwareServo::attach(int pin) {
-    return this->attach(pin, this->min/1000, this->max/1000);
+    return servoIndex;
 }
 
 void HardwareServo::detach() {
@@ -43,30 +43,40 @@ void HardwareServo::detach() {
 
 void HardwareServo::write(int value) {
     if (!this->attached()) {return;}
-    hw_pwm_pulse[servoIndex] = angle_to_ns(value, SERVO_MIN(), SERVO_MAX());
-    pwm_set_dt(&hw_pwm[servoIndex], SERVO_PERIOD_NS, hw_pwm_pulse[servoIndex]);
+    pulseWidth = angle_to_us(value);
+    pwm_set_pulse_us(servoIndex, SERVO_PERIOD_US, pulseWidth);
 }
 
 void HardwareServo::writeMicroseconds(int value) {
     if (!this->attached()) {return;}
-    hw_pwm_pulse[servoIndex] = value*1000;
-    pwm_set_dt(&hw_pwm[servoIndex], SERVO_PERIOD_NS, hw_pwm_pulse[servoIndex]);
+    pulseWidth = value;
+    pwm_set_pulse_us(servoIndex, SERVO_PERIOD_US, pulseWidth);
 }
 
 int HardwareServo::read() {
     if (!this->attached()) {
         return 0;
     }
-    return ns_to_angle(hw_pwm_pulse[servoIndex], SERVO_MIN(), SERVO_MAX());
+    return us_to_angle(pulseWidth);
 }
 
 int HardwareServo::readMicroseconds() {
     if (!this->attached()) {
         return 0;
     }
-    return hw_pwm_pulse[servoIndex]/1000;
+    return pulseWidth/1000;
 }
 
 bool HardwareServo::attached() {
     return this->servoIndex != INVALID_SERVO;
+}
+
+uint32_t HardwareServo::angle_to_us(int angle) {
+    angle = constrain(angle, 0, 180);
+    return min + (uint32_t)angle * (max - min) / 180U;
+}
+
+int HardwareServo::us_to_angle(uint32_t us) {
+    us = constrain(us, min, max);
+    return map(us, min, max, 0, 180);
 }
