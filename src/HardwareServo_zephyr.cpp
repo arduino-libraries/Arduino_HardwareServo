@@ -32,9 +32,7 @@ static const pin_size_t _arduino_pwm_pins[] = {
     DT_FOREACH_PROP_ELEM(DT_PATH(zephyr_user), pwm_pin_gpios, PWM_PINS)
 };
 
-#if ARRAY_SIZE(_arduino_pwm_pins) > INVALID_SERVO
-#error "Too many PWM pins defined in the device tree for this board"
-#endif
+static_assert(ARRAY_SIZE(_arduino_pwm_pins) < INVALID_SERVO, "Too many PWM pins defined in the device tree for this board");
 
 uint8_t _hwservo_get_pwm_index(pin_size_t pinNumber) {
     for (size_t i = 0; i < ARRAY_SIZE(_arduino_pwm_pins); i++) {

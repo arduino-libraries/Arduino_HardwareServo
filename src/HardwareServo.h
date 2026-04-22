@@ -15,6 +15,8 @@
 #ifndef HARDWARESERVO_H
 #define HARDWARESERVO_H
 
+#include <Arduino.h>
+
 #define SERVO_PERIOD_US   20000    /* 20 ms = 50 Hz */
 #define SERVO_MIN_US      500      /* 0.5 ms = 0 deg   (full range 500-2500 us) */
 #define SERVO_MAX_US      2500     /* 2.5 ms = 180 deg (full range 500-2500 us) */
