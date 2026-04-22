@@ -9,14 +9,8 @@
 
 */
 
-#if defined(ARDUINO_ARCH_ZEPHYR)
-#include "zephyr/HardwareServoPwm.h"
-#else
-#error "Currently this library supports ArduinoCore-Zephyr boards only"
-#endif
-
 #include "HardwareServo.h"
-
+#include "HardwareServo_api.h"
 
 HardwareServo::HardwareServo() {
     servoIndex = INVALID_SERVO;
@@ -27,8 +21,7 @@ HardwareServo::HardwareServo() {
 uint8_t HardwareServo::attach(int pin, int min, int max) {
     analogWrite(pin, 0);
 
-    servoIndex = get_index(pin);
-    servoIndex = servoIndex > INVALID_SERVO? INVALID_SERVO : servoIndex;
+    servoIndex = _hwservo_get_pwm_index(pin);
     this->min = constrain(min, 0, SERVO_PERIOD_US);
     this->max = constrain(max, 0, SERVO_PERIOD_US);
 
@@ -46,14 +39,14 @@ void HardwareServo::write(int value) {
     if (!this->attached()) {return;}
     value = constrain(value, 0, 180);
     pulseWidth = map(static_cast<uint32_t>(value), 0, 180, min, max);
-    pwm_set_pulse_us(servoIndex, SERVO_PERIOD_US, pulseWidth);
+    _hwservo_pwm_set_pulse_us(servoIndex, SERVO_PERIOD_US, pulseWidth);
 }
 
 void HardwareServo::writeMicroseconds(int value) {
     if (!this->attached()) {return;}
     value = constrain(value, min, max);
     pulseWidth = value;
-    pwm_set_pulse_us(servoIndex, SERVO_PERIOD_US, pulseWidth);
+    _hwservo_pwm_set_pulse_us(servoIndex, SERVO_PERIOD_US, pulseWidth);
 }
 
 int HardwareServo::read() {
