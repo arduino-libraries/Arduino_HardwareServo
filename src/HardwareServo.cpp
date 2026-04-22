@@ -19,9 +19,10 @@ HardwareServo::HardwareServo() {
 }
 
 uint8_t HardwareServo::attach(int pin, int min, int max) {
-    analogWrite(pin, 0);
-
     servoIndex = _hwservo_get_pwm_index(pin);
+    if (servoIndex == INVALID_SERVO) {return INVALID_SERVO;}
+
+    analogWrite(pin, 0);
     this->min = constrain(min, 0, SERVO_PERIOD_US);
     this->max = constrain(max, 0, SERVO_PERIOD_US);
 
