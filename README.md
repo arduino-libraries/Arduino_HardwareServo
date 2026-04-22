@@ -2,9 +2,11 @@
 
 This library uses **hardware PWM** to control servo motors, enabling more precise and efficient signal generation compared to software-based approaches.
 
+**Currently this library is available for ArduinoCore-Zephyr boards only**
+
 Because it directly configures timer parameters (such as pulse period and duty cycle), it can affect other pins that share the same hardware timer. For this reason, the library is intended for **advanced users** who understand timer-level interactions.
 
-## 🔩 Compatible boards
+## 🔩 Tested on the following boards
 
 * Arduino UNO Q
 
