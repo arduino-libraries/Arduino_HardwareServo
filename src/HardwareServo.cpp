@@ -9,14 +9,8 @@
 
 */
 
-#if defined(ARDUINO_UNO_Q)
-#include "unoq/HardwareServoPwm.h"
-#else
-#error "Currently this library supports Arduino UNO Q boards only"
-#endif
-
 #include "HardwareServo.h"
-
+#include "HardwareServo_api.h"
 
 HardwareServo::HardwareServo() {
     servoIndex = INVALID_SERVO;
@@ -27,7 +21,7 @@ HardwareServo::HardwareServo() {
 uint8_t HardwareServo::attach(int pin, int min, int max) {
     analogWrite(pin, 0);
 
-    servoIndex = get_index(pin);
+    servoIndex = _hwservo_get_pwm_index(pin);
     this->min = constrain(min, 0, SERVO_PERIOD_US);
     this->max = constrain(max, 0, SERVO_PERIOD_US);
 
@@ -44,13 +38,13 @@ void HardwareServo::detach() {
 void HardwareServo::write(int value) {
     if (!this->attached()) {return;}
     pulseWidth = angle_to_us(value);
-    pwm_set_pulse_us(servoIndex, SERVO_PERIOD_US, pulseWidth);
+    _hwservo_pwm_set_pulse_us(servoIndex, SERVO_PERIOD_US, pulseWidth);
 }
 
 void HardwareServo::writeMicroseconds(int value) {
     if (!this->attached()) {return;}
     pulseWidth = value;
-    pwm_set_pulse_us(servoIndex, SERVO_PERIOD_US, pulseWidth);
+    _hwservo_pwm_set_pulse_us(servoIndex, SERVO_PERIOD_US, pulseWidth);
 }
 
 int HardwareServo::read() {
