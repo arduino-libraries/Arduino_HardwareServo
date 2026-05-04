@@ -1,5 +1,5 @@
 /*
-This file is part of the Arduino_HardwareServo library.
+    This file is part of the Arduino_HardwareServo library.
 
     Copyright (C) Arduino s.r.l. and/or its affiliated companies
 
